@@ -5,6 +5,10 @@
     var d = document.createElement('div'); d.className = 'duo web'; var b = document.createElement('button'); b.innerHTML = '<b>Classement</b>'; b.onclick = function () { NET.open(true); }; d.appendChild(b);
     var a = document.createElement('a'); a.href = l[0]; var t = document.createElement('b'); t.textContent = l[1]; a.appendChild(t); if (l[2]) { var m = document.createElement('small'); m.textContent = l[2]; a.appendChild(m); } d.appendChild(a); document.querySelector('#menu .panel').insertBefore(d, document.querySelector('#menu .hint'));
   }
+  if (!isTv) addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault(); if ($('inst')) return; var p = document.createElement('button'); p.id = 'inst'; p.textContent = 'Mettre Newt sur l’écran d’accueil';
+    p.onclick = function () { e.prompt(); p.remove(); }; document.querySelector('#menu .panel').appendChild(p); document.querySelector('#menu .hint').remove();
+  });
   if (!isTv) { row(matchMedia('(pointer:coarse)').matches ? ['/m', 'Jouer sur la télé', location.host + '/tv'] : ['/tv', 'Jouer sur la télé', location.host + '/tv']); return; }
   row(['/duel', 'Duel à deux']);
   document.body.classList.add('tv');
@@ -41,17 +45,18 @@
     else if (/^[lrud]$/.test(m.a)) NEWT.act(m.a);
     snap();
   }
+  function halt() { if (window.NEWT && NEWT.get().st === 'play') { if (!NEWT.get().p) NEWT.pause(true); auto = true; } }
   function open() {
     ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws?r=tv&room=' + room + '&key=' + key);
     ws.onmessage = function (e) {
       var m = JSON.parse(e.data);
-      if (m.t === 'room') { room = m.code; key = m.key; pads = m.n; back = 700; try { sessionStorage.setItem('newt-room', room); sessionStorage.setItem('newt-key', key); } catch (x) { } qr(); snap(true); idle(); }
-      else if (m.t === 'join') { pads = m.n; snap(true); tell('Manette connectée', 2500); }
+      if (m.t === 'room') { room = m.code; key = m.key; pads = m.n; back = 700; try { sessionStorage.setItem('newt-room', room); sessionStorage.setItem('newt-key', key); } catch (x) { } qr(); if (drv && (m.ids || []).indexOf(drv) < 0) { drv = 0; halt(); } snap(true); idle(); }
+      else if (m.t === 'join') { pads = m.n; snap(true); tell(auto ? 'Manette connectée : touche pause pour reprendre' : 'Manette connectée', auto ? 0 : 2500); }
       else if (m.t === 'left') { pads = m.n; if (m.id === drv) { drv = 0; if (NEWT.get().st === 'play') { if (!NEWT.get().p) NEWT.pause(true); auto = true; tell('Manette déconnectée : rouvre la page sur le téléphone'); } } snap(true); }
       else if (m.t === 'a') act(m);
       else if (m.t === 'full') tell('Trop de parties en cours, réessaie dans un instant');
     };
-    ws.onclose = function () { tell('Connexion perdue, nouvel essai…'); setTimeout(open, back); back = Math.min(back * 1.6, 8000); };
+    ws.onclose = function () { if (drv) halt(); tell('Connexion perdue, nouvel essai…'); setTimeout(open, back); back = Math.min(back * 1.6, 8000); };
   }
   function wake() { if (window.NEWT) NEWT.audio(); setTimeout(idle, 250); }
   addEventListener('keydown', wake, true); addEventListener('pointerdown', wake, true);

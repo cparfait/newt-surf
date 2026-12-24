@@ -24,3 +24,4 @@ html.half .scr,html.half #snd,html.half #pau{display:none!important}
 @media(min-width:1200px){body.tv #shop,body.tv #tops{zoom:1.35}}@media(min-width:1800px){body.tv #shop,body.tv #tops{zoom:1.75}}
 @media(min-width:1200px) and (max-height:800px){body.tv #menu{zoom:1.2}}
 .duo a small{white-space:normal;overflow-wrap:anywhere;justify-content:center;line-height:1.2}.duo.web a{align-content:center}
+#inst{background:none;text-decoration:underline;text-underline-offset:4px;font-weight:800;font-size:15px;min-height:44px;padding:4px}

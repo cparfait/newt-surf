@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><title>Manette de Newt</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#ff5a3c"><link rel="stylesheet" href="/v/base.css">
+<meta name="theme-color" content="#ff5a3c"><link rel="stylesheet" href="/v/base.css"><link rel="manifest" href="/v/jeu.webmanifest"><link rel="icon" href="/v/icone-192.png"><link rel="apple-touch-icon" href="/v/icone-180.png">
 <style>
 :root{color-scheme:dark;--hot:#ff5a3c;--ink:#2a1420;--cream:#fff6e6;--sun:#ffc64a}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
@@ -52,7 +52,7 @@ function buzz(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
 function tx(a,val){if(ws&&ws.readyState===1)ws.send(JSON.stringify({a:a,v:val}))}
 function wait(t,d){$('wt').textContent=t;$('ws').textContent=d||'';v('wait')}
 // lecture du QR code dans la page : on n'accepte que l'adresse de ce site
-var strm=null,det=null,scT=0;
+var seen=0,strm=null,det=null,scT=0;
 function camOff(){clearTimeout(scT);if(strm)strm.getTracks().forEach(function(t){t.stop()});strm=null;$('vid').srcObject=null;$('cam').classList.add('hid');$('scan').textContent='Scanner la télé'}
 function lu(t){try{var u=new URL(t);if(u.host!==location.host)return'';var m=/^\/m\/([A-Za-z]{4})\/?$/.exec(u.pathname)||/^#([A-Za-z]{4})$/.exec(u.hash);return m?m[1]:''}catch(e){return''}}
 function look(){if(!strm)return;det.detect($('vid')).then(function(l){for(var i=0;i<l.length;i++){var c=lu(l[i].rawValue);if(c){buzz(40);return join(c)}}scT=setTimeout(look,160)}).catch(function(){scT=setTimeout(look,400)})}
@@ -61,19 +61,20 @@ $('scan').onclick=function(){if(strm)return camOff();$('err').textContent='';nav
 if(!('BarcodeDetector' in window)||!navigator.mediaDevices)sansCam('Ouvre l’application Appareil photo et vise le QR code. Sinon, tape les 4 lettres.');
 else BarcodeDetector.getSupportedFormats().then(function(f){if(f.indexOf('qr_code')<0)throw 0;det=new BarcodeDetector({formats:['qr_code']})}).catch(function(){sansCam('Ouvre l’application Appareil photo et vise le QR code. Sinon, tape les 4 lettres.')});
 document.addEventListener('visibilitychange',function(){if(document.hidden&&strm)camOff()});
-function join(c){room=c.toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);if(room.length<4){$('err').textContent='Il faut les 4 lettres affichées sur la télé.';return v('join')}history.replaceState(null,'','/m/'+room);camOff();wait('Connexion…');open()}
+function join(c){seen=0;room=c.toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);if(room.length<4){$('err').textContent='Il faut les 4 lettres affichées sur la télé.';return v('join')}history.replaceState(null,'','/m/'+room);camOff();wait('Connexion…');open()}
 function open(){clearTimeout(tm);if(ws){ws.onclose=null;ws.close()}var w=ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws?r=pad&room='+room);
- ws.onmessage=function(e){var m=JSON.parse(e.data);if(m.t==='ok'){id=m.id;on=m.tv;if(nom)tx('name',nom);back=500;buzz(30);if(!on)wait('La télé est absente','Rouvre '+location.host+'/tv sur la télé.');else if(s)draw();else wait('Connecté','La télé prépare le jeu…')}
+ ws.onmessage=function(e){var m=JSON.parse(e.data);if(m.t!=='no')seen=Date.now();if(m.t==='ok'){id=m.id;on=m.tv;if(nom)tx('name',nom);back=500;buzz(30);if(!on)wait('La télé est absente','Rouvre '+location.host+'/tv sur la télé.');else if(s)draw();else wait('Connecté','La télé prépare le jeu…')}
+  else if(m.t==='no'&&!m.full&&seen&&Date.now()-seen<120000){wait('La partie revient…','Le serveur redémarre, garde cette page ouverte.')}
   else if(m.t==='no'){w.onclose=null;room='';history.replaceState(null,'','/m');$('err').textContent=m.full?'Il y a déjà trop de manettes sur cette partie.':'Ce code n’existe plus. Regarde celui de la télé.';v('join')}
   else if(m.t==='tv'){on=m.on;if(!on)wait('La télé est déconnectée','La partie reprendra dès son retour.');else{if(nom)tx('name',nom);if(s)draw()}}
   else if(m.t==='s'){var o=s;s=m;on=true;react(o);draw()}};
- ws.onclose=function(){wait('Connexion perdue','Nouvel essai…');tm=setTimeout(open,back);back=Math.min(back*1.6,6000)}}
+ ws.onclose=function(){if(seen&&on)seen=Date.now();on=false;wait(seen?'La partie revient…':'Connexion perdue','Nouvel essai…');tm=setTimeout(open,back);back=Math.min(back*1.6,6000)}}
 function react(o){if(!o||s.drv!==id)return;if(o.st==='play'&&s.st==='play'){if(s.lives<o.lives){buzz([90,40,90]);$('play').classList.add('hit');setTimeout(function(){$('play').classList.remove('hit')},260)}else if(s.m>o.m||s.lives>o.lives)buzz([25,30,25]);else if(s.nb>o.nb)buzz(12)}if(o.st==='play'&&s.st==='crash')buzz(320)}
 function draw(){if(!on)return;var other=s.drv&&s.drv!==id;
  if(s.st==='play'||s.st==='crash'){if(other)return wait('Au tour d’un autre','Score : '+s.sco.toLocaleString('fr-FR')+'. Ta partie juste après.');v('play');$('sc').textContent=s.sco.toLocaleString('fr-FR')+(s.m>1?'  ×'+s.m:'');$('mi').textContent=s.p?'Pause':s.duel?s.duel.on+' : '+s.duel.os.toLocaleString('fr-FR')+(s.duel.oe?', terminé':''):s.mi;
   var h='';for(var i=0;i<3;i++)h+='<svg width="26" height="24" viewBox="0 0 24 22" fill="'+(i<s.lives?'#fff6e6':'#2a142044')+'"><path d="M12 21C5 15.5 1.500 12 1.500 7.200A5.300 5.300 0 0 1 12 5a5.300 5.300 0 0 1 10.500 2.200C22.500 12 19 15.500 12 21z"/></svg>';if($('lv').dataset.n!=s.lives){$('lv').dataset.n=s.lives;$('lv').innerHTML=h}
   if($('pau').dataset.p!==String(s.p)){$('pau').dataset.p=s.p;$('pau').setAttribute('aria-label',s.p?'Reprendre':'Pause');$('pau').innerHTML='<svg width="24" height="24" fill="currentColor">'+(s.p?'<path d="M6 3l15 9-15 9z"/>':'<rect x="5" y="4" width="5" height="16" rx="2"/><rect x="14" y="4" width="5" height="16" rx="2"/>')+'</svg>'}$('tip').style.display=s.dist>250?'none':''}
- else if(s.st==='over'){v('over');$('ot').textContent=s.ot;$('os').textContent=s.sco.toLocaleString('fr-FR');$('od').textContent=s.dist.toLocaleString('fr-FR')+' m, '+s.nb+' os'+(s.rk?' · '+s.rk:'');if(s.ask&&$('af').classList.contains('hid'))$('nom2').value=nom;$('af').classList.toggle('hid',!s.ask);$('af').lastElementChild.textContent='Signer mon score';var we=s.duel&&s.duel.ph==='play';$('re').classList.toggle('hid',we);$('hm').classList.toggle('hid',we);$('re').textContent=!s.duel?'Rejouer':s.duel.rdy?'On attend '+s.duel.on:'Revanche';$('hm').textContent='Retour au menu'}
+ else if(s.st==='over'){v('over');$('ot').textContent=s.ot;$('os').textContent=s.sco.toLocaleString('fr-FR');$('od').textContent=s.dist.toLocaleString('fr-FR')+' m, '+s.nb+' os'+(s.rk?' · '+s.rk:'');if(s.ask&&$('af').classList.contains('hid'))$('nom2').value=nom;$('af').classList.toggle('hid',!s.ask);$('af').lastElementChild.textContent='Signer mon score';var we=!!s.duel&&s.duel.ph==='play';$('re').classList.toggle('hid',we);$('hm').classList.toggle('hid',we);$('re').textContent=!s.duel?'Rejouer':s.duel.rdy?'On attend '+s.duel.on:'Revanche';$('hm').textContent='Retour au menu'}
  else if(s.shop){v('shop');shop()}
  else{if(s.duel&&s.duel.me<0)return wait('Le duel est complet','Deux joueurs ont déjà leur manette.');v('menu');menu();if(!$('cs').children.length)s.cs.forEach(function(c){var b=document.createElement('button');b.textContent=c[1];b.dataset.c=c[0];b.onclick=function(){buzz(15);tx('city',c[0])};$('cs').appendChild(b)});[].forEach.call($('cs').children,function(b){b.setAttribute('aria-pressed',b.dataset.c===s.city)})}}
 function menu(){var d=s.duel;['ex','nom'].forEach(function(i){$(i).classList.toggle('hid',!!d)});$('ms').classList.toggle('hid',!d);$('mt').textContent=d?'Tu joues '+d.nm:'Où va Newt ?';$('du').textContent=d?'Revenir au jeu solo':'Duel à deux téléphones';

@@ -4,7 +4,7 @@ const http = require('http'), fs = require('fs'), path = require('path'), zlib =
 const { WebSocketServer } = require('ws');
 const PORT = +process.env.PORT || 8095, LOCAL = process.argv.includes('--local'), HOST = process.env.HOST || (LOCAL ? '0.0.0.0' : '127.0.0.1');
 const PUB = path.join(__dirname, 'public');
-const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json', '.mp3': 'audio/mpeg' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.mp3': 'audio/mpeg' };
 const DATA = process.env.NEWT_DATA || (process.env.STATE_DIRECTORY || '').split(':')[0] || path.join(__dirname, 'data');
 
 // Tout est chargé en mémoire au démarrage : seuls ces fichiers peuvent être servis.
@@ -14,7 +14,7 @@ const files = new Map();
     const f = path.join(dir, n);
     if (fs.statSync(f).isDirectory()) { load(f, url + n + '/'); continue; }
     const body = fs.readFileSync(f), ext = path.extname(n);
-    files.set(url + n, { body, type: MIME[ext] || 'application/octet-stream', gz: ext === '.woff2' ? null : zlib.gzipSync(body, { level: 9 }), tag: '"' + crypto.createHash('sha1').update(body).digest('hex').slice(0, 16) + '"' });
+    files.set(url + n, { body, type: MIME[ext] || 'application/octet-stream', gz: ext === '.woff2' || ext === '.png' ? null : zlib.gzipSync(body, { level: 9 }), tag: '"' + crypto.createHash('sha1').update(body).digest('hex').slice(0, 16) + '"' });
   }
 })(PUB, '/');
 const ROUTES = { '/': '/index.html', '/tv': '/index.html', '/tv/': '/index.html', '/m': '/m.html', '/m/': '/m.html', '/duel': '/duel.html', '/duel/': '/duel.html', '/duo': '/index.html' };
@@ -111,12 +111,16 @@ function parse(ws, d) {
   if (++ws.n > 60) return null;                       // 60 messages par seconde au plus
   try { const m = JSON.parse(d); return m && typeof m === 'object' ? m : null; } catch (e) { return null; }
 }
+// la clé d'un salon est signée : après un redémarrage, la télé retrouve le même code et les téléphones aussi
+const roomKey = (c, rnd) => rnd + '.' + sign('salon:' + c + ':' + rnd);
+const mine = (c, k) => /^[A-Z]{4}$/.test(c || '') && k === roomKey(c, String(k).split('.')[0]);
 function tv(ws, q) {
   common(ws);
   let r = rooms.get(q.get('room'));
   if (!r || r.key !== q.get('key')) {
     if (rooms.size >= MAXROOMS) { send(ws, { t: 'full' }); return ws.close(); }
-    r = { code: newCode(), key: crypto.randomBytes(12).toString('hex'), pads: new Map(), id: 0, state: null }; rooms.set(r.code, r);
+    const c = !r && mine(q.get('room'), q.get('key')) ? q.get('room') : newCode();
+    r = { code: c, key: roomKey(c, crypto.randomBytes(8).toString('hex')), pads: new Map(), id: 0, state: null }; rooms.set(r.code, r);
   } else if (r.tv && r.tv !== ws) r.tv.close();
   r.tv = ws; r.gone = 0;
   send(ws, { t: 'room', code: r.code, key: r.key, n: r.pads.size, ids: [...r.pads.keys()] });

@@ -58,7 +58,7 @@
       else if (m.t === 'left') { all = all.filter(function (x) { return x !== m.id; }); delete names[m.id]; var i = slot.indexOf(m.id); if (i >= 0) { slot[i] = 0; rdy[i] = false; if (ph === 'count') lobby(); if (ph === 'play' && N(i).get().st === 'play') { pause(true); tell(NM[i] + ' a perdu sa manette : rouvre la page sur le téléphone, puis touche pause'); } all.forEach(seat); } ui(); }
       else if (m.t === 'a') { if (m.a === 'pause') tell(''); act(m); }
     };
-    ws.onclose = function () { tell('Connexion perdue, nouvel essai…'); setTimeout(open, back); back = Math.min(back * 1.6, 8000); };
+    ws.onclose = function () { if (ph === 'play') pause(true); tell('Connexion perdue, nouvel essai…'); setTimeout(open, back); back = Math.min(back * 1.6, 8000); };
   }
   // à deux sur un clavier : ZQSD (ou WASD) et flèches
   var K = { z: [0, 'u'], w: [0, 'u'], q: [0, 'l'], a: [0, 'l'], s: [0, 'd'], d: [0, 'r'], ArrowUp: [1, 'u'], ArrowLeft: [1, 'l'], ArrowDown: [1, 'd'], ArrowRight: [1, 'r'] };
