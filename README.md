@@ -44,6 +44,10 @@ Les ports 80 et 443 doivent être ouverts.
 
 Le téléphone et la télé peuvent être sur deux réseaux différents.
 
+### Tournoi de 2 à 8 joueurs
+
+Sur la télé ou sur un téléphone, choisis « Tournoi », ou ouvre `newt.cparfait.ovh/tournoi`. Chacun scanne le QR code, puis joue à son tour : deux minutes au plus, trois vies, la même descente pour tous. Un joueur sans téléphone peut être ajouté depuis celui d'un autre. De 1 à 3 manches, une ville par manche, et un podium à la fin.
+
 ### Duel à deux
 
 Sur la télé, choisis « Duel à deux » (ou sur le téléphone, « Duel à deux téléphones »), ou ouvre `newt.cparfait.ovh/duel`.

@@ -17,7 +17,7 @@ const files = new Map();
     files.set(url + n, { body, type: MIME[ext] || 'application/octet-stream', gz: ext === '.woff2' || ext === '.png' ? null : zlib.gzipSync(body, { level: 9 }), tag: '"' + crypto.createHash('sha1').update(body).digest('hex').slice(0, 16) + '"' });
   }
 })(PUB, '/');
-const ROUTES = { '/': '/index.html', '/tv': '/index.html', '/tv/': '/index.html', '/m': '/m.html', '/m/': '/m.html', '/duel': '/duel.html', '/duel/': '/duel.html', '/duo': '/index.html' };
+const ROUTES = { '/': '/index.html', '/tv': '/index.html', '/tv/': '/index.html', '/m': '/m.html', '/m/': '/m.html', '/duel': '/duel.html', '/duel/': '/duel.html', '/duo': '/index.html', '/tournoi': '/tournoi.html', '/tournoi/': '/tournoi.html' };
 
 /* ---------- Classement ---------- */
 const CITIES = ['paris', 'tokyo', 'ny', 'sf', 'lisboa', 'bretagne', 'roma'], FILE = path.join(DATA, 'scores.json'), KEEP = 100;
@@ -86,10 +86,10 @@ const server = http.createServer((req, res) => {
 });
 
 /* ---------- Salons ---------- */
-const ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ', rooms = new Map(), MAXROOMS = 500, MAXPADS = 8;
+const ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ', rooms = new Map(), MAXROOMS = 500, MAXPADS = 16;
 const newCode = () => { let c; do { c = ''; for (let i = 0; i < 4; i++) c += ABC[crypto.randomBytes(1)[0] % ABC.length]; } while (rooms.has(c)); return c; };
 const send = (ws, o) => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); };
-const PAD = new Set(['l', 'r', 'u', 'd', 'go', 'menu', 'city', 'pause', 'name', 'daily', 'shop', 'tab', 'pick', 'buy', 'duel', 'solo']);
+const PAD = new Set(['l', 'r', 'u', 'd', 'go', 'menu', 'city', 'pause', 'name', 'daily', 'shop', 'tab', 'pick', 'buy', 'duel', 'solo', 'tour', 'me', 'add', 'del', 'rds', 'skip']);
 
 const wss = new WebSocketServer({ noServer: true, maxPayload: 8192, perMessageDeflate: false });
 server.on('upgrade', (req, sock, head) => {

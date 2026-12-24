@@ -3,14 +3,14 @@
   if (window.NEWT_DUO) return;
   function row(l) { // boutons propres au site : classement, télé, duel
     var d = document.createElement('div'); d.className = 'duo web'; var b = document.createElement('button'); b.innerHTML = '<b>Classement</b>'; b.onclick = function () { NET.open(true); }; d.appendChild(b);
-    var a = document.createElement('a'); a.href = l[0]; var t = document.createElement('b'); t.textContent = l[1]; a.appendChild(t); if (l[2]) { var m = document.createElement('small'); m.textContent = l[2]; a.appendChild(m); } d.appendChild(a); document.querySelector('#menu .panel').insertBefore(d, document.querySelector('#menu .hint'));
+    var a = document.createElement('a'); a.href = l[0]; var t = document.createElement('b'); t.textContent = l[1]; a.appendChild(t); if (l[2]) { var m = document.createElement('small'); m.textContent = l[2]; a.appendChild(m); } d.appendChild(a); if (l[3]) { var c = document.createElement('a'); c.href = l[3]; c.style.gridColumn = '1 / -1'; c.innerHTML = '<b>Tournoi de 2 à 8 joueurs</b>'; d.appendChild(c); } document.querySelector('#menu .panel').insertBefore(d, document.querySelector('#menu .hint'));
   }
   if (!isTv) addEventListener('beforeinstallprompt', function (e) {
     e.preventDefault(); if ($('inst')) return; var p = document.createElement('button'); p.id = 'inst'; p.textContent = 'Mettre Newt sur l’écran d’accueil';
     p.onclick = function () { e.prompt(); p.remove(); }; document.querySelector('#menu .panel').appendChild(p); document.querySelector('#menu .hint').remove();
   });
   if (!isTv) { row(matchMedia('(pointer:coarse)').matches ? ['/m', 'Jouer sur la télé', location.host + '/tv'] : ['/tv', 'Jouer sur la télé', location.host + '/tv']); return; }
-  row(['/duel', 'Duel à deux']);
+  row(['/duel', 'Duel à deux', '', '/tournoi']);
   document.body.classList.add('tv');
   document.body.insertAdjacentHTML('beforeend', '<div id="qr" class="gone"><div id="qc"></div>Scanne pour jouer<b id="code"></b><small id="url"></small></div><div id="link" class="gone" role="status"></div>');
   var ws, room = '', key = '', pads = 0, drv = 0, last = '', auto = false, back = 700, hintT = 0, names = {};
@@ -37,6 +37,7 @@
     else if (g.st === 'play' && !mine) return;
     else if (m.a === 'daily') { take(m.id); NEWT.daily(); setTimeout(idle, 600); }
     else if (m.a === 'duel') { location.href = '/duel'; return; }
+    else if (m.a === 'tour') { location.href = '/tournoi'; return; }
     else if (m.a === 'shop') NEWT.shop(m.v);
     else if (m.a === 'tab' || m.a === 'pick' || m.a === 'buy') NEWT.shop(m.a, m.v);
     else if (m.a === 'menu') NEWT.menu();
