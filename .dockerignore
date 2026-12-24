@@ -1,0 +1,5 @@
+.git
+src
+data
+*.sh
+*.md

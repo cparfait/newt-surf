@@ -1,0 +1,22 @@
+services:
+  newt-surf:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8095:8095"
+    volumes:
+      - newt-data:/data
+    # Avec Traefik : retire « ports », décommente ceci et adapte les noms à ton installation.
+    # networks: [traefik]
+    # labels:
+    #   - traefik.enable=true
+    #   - traefik.http.routers.newt.rule=Host(`newt.cparfait.ovh`)
+    #   - traefik.http.routers.newt.entrypoints=websecure
+    #   - traefik.http.routers.newt.tls.certresolver=letsencrypt
+    #   - traefik.http.services.newt.loadbalancer.server.port=8095
+# networks:
+#   traefik:
+#     external: true
+
+volumes:
+  newt-data:

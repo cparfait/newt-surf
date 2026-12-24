@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Duel de corgis</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#1b1430">
+<link rel="stylesheet" href="/v/base.css">
+<style>
+:root{color-scheme:dark;--hot:#ff5a3c;--ink:#2a1420;--cream:#fff6e6;--sun:#ffc64a}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:#1b1430;color:var(--cream);font:800 clamp(16px,1.5vw,30px)/1.3 Nunito,system-ui,sans-serif}
+.half{position:fixed;top:0;bottom:0;width:50%}#h1{left:0}#h2{right:0}
+iframe{width:100%;height:100%;border:0;display:block;pointer-events:none;background:#1b1430}
+#sep{position:fixed;top:0;bottom:0;left:50%;width:6px;margin-left:-3px;background:var(--cream)}
+.tag{position:absolute;left:50%;bottom:3.5vh;transform:translateX(-50%);background:rgba(42,20,32,.82);border-radius:16px;padding:10px 22px;white-space:nowrap;text-align:center}
+.tag.ok{background:var(--cream);color:var(--ink)}
+.res{position:absolute;left:0;right:0;top:30%;text-align:center;text-shadow:0 3px 0 rgba(42,20,32,.6);font:400 clamp(30px,4.4vw,96px)/1 "Lilita One",Impact,sans-serif}
+.res small{display:block;font:800 .42em/1.4 Nunito,sans-serif}
+#mid{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(30vw,52vh);background:var(--cream);color:var(--ink);border-radius:26px;padding:22px 22px 18px;text-align:center}
+#mid svg{display:block;width:100%;height:auto}#mid h1{font:400 1.9em/1 "Lilita One",Impact,sans-serif;margin-bottom:.25em}
+#code{display:block;font:400 2.5em/1.1 "Lilita One",Impact,sans-serif;letter-spacing:.12em;color:#d63f24}#mid p{font-size:.86em;font-weight:600}
+#cnt{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);font:400 34vh/1 "Lilita One",Impact,sans-serif;color:var(--sun);text-shadow:0 1.2vh 0 var(--ink)}
+#link{position:fixed;left:50%;top:2.5vh;transform:translateX(-50%);background:rgba(42,20,32,.9);border-radius:14px;padding:10px 22px;max-width:80vw;text-align:center}
+.gone{display:none!important}
+</style></head><body>
+<div class="half" id="h1"><iframe id="f1" title="Newt" allow="autoplay"></iframe><div class="res gone" id="r1"></div><div class="tag" id="t1">Newt attend son joueur</div></div>
+<div class="half" id="h2"><iframe id="f2" title="Moka" allow="autoplay"></iframe><div class="res gone" id="r2"></div><div class="tag" id="t2">Moka attend son joueur</div></div>
+<div id="sep"></div><div id="mid"><h1 id="mt">Newt contre Moka</h1><div id="qc"></div><b id="code"></b><p id="mp"></p></div><div id="cnt" class="gone"></div><div id="link" class="gone" role="status"></div>
+<script src="/v/qrcode.js"></script><script src="/v/duel.js"></script></body></html>
